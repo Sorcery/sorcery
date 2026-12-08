@@ -93,9 +93,9 @@ module Sorcery
           def generate_reset_password_token!
             config = sorcery_config
             attributes = { config.reset_password_token_attribute_name => TemporaryToken.generate_random_token,
-                           config.reset_password_email_sent_at_attribute_name => Time.now.in_time_zone }
+                           config.reset_password_email_sent_at_attribute_name => Time.current }
             if config.reset_password_expiration_period
-              attributes[config.reset_password_token_expires_at_attribute_name] = Time.now.in_time_zone + config.reset_password_expiration_period
+              attributes[config.reset_password_token_expires_at_attribute_name] = Time.current + config.reset_password_expiration_period
             end
 
             sorcery_adapter.update_attributes(attributes)

@@ -45,7 +45,7 @@ module Sorcery
           def register_login_time_to_db(user, _credentials)
             return unless Config.register_login_time
 
-            user.set_last_login_at(Time.now.in_time_zone)
+            user.set_last_login_at(Time.current)
           end
 
           # registers last logout time on every logout.
@@ -53,7 +53,7 @@ module Sorcery
           def register_logout_time_to_db
             return unless Config.register_logout_time
 
-            current_user.set_last_logout_at(Time.now.in_time_zone)
+            current_user.set_last_logout_at(Time.current)
           end
 
           # Updates last activity time on every request.
@@ -62,7 +62,7 @@ module Sorcery
             return unless Config.register_last_activity_time
             return unless logged_in?
 
-            current_user.set_last_activity_at(Time.now.in_time_zone)
+            current_user.set_last_activity_at(Time.current)
           end
 
           # Updates IP address on every login.

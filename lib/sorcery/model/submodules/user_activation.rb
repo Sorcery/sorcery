@@ -98,7 +98,7 @@ module Sorcery
             send(:"#{config.activation_state_attribute_name}=", 'pending')
             return unless config.activation_token_expiration_period
 
-            send(:"#{config.activation_token_expires_at_attribute_name}=", Time.now.in_time_zone + config.activation_token_expiration_period)
+            send(:"#{config.activation_token_expires_at_attribute_name}=", Time.current + config.activation_token_expiration_period)
           end
 
           # clears activation code, sets the user as 'active' and optionally sends a success email.

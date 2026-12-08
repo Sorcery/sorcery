@@ -41,7 +41,7 @@ module Sorcery
 
           expires_at = user.send(token_expiration_date_attr)
 
-          !expires_at || (Time.now.in_time_zone < expires_at)
+          !expires_at || (Time.current < expires_at)
         end
 
         def token_response(options = {})

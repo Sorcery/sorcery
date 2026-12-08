@@ -102,7 +102,7 @@ describe User, :active_record do
 
           expect(user.magic_login_token).not_to be_nil
           expect(user.magic_login_token_expires_at).not_to be_nil
-          expect(user.magic_login_token_expires_at).to be > Time.now.in_time_zone
+          expect(user.magic_login_token_expires_at).to be > Time.current
         end
 
         it 'does not set expiration timestamp when expiration period is nil' do
@@ -210,7 +210,7 @@ describe User, :active_record do
           sorcery_model_property_set(:magic_login_expiration_period, 0.1)
           user.generate_magic_login_token!
 
-          Timecop.travel(Time.now.in_time_zone + 0.5) do
+          Timecop.travel(Time.current + 0.5) do
             expect(User.load_from_magic_login_token(user.magic_login_token)).to be_nil
           end
         end
@@ -260,7 +260,7 @@ describe User, :active_record do
             sorcery_model_property_set(:magic_login_expiration_period, 0.1)
             user.generate_magic_login_token!
 
-            Timecop.travel(Time.now.in_time_zone + 0.5) do
+            Timecop.travel(Time.current + 0.5) do
               User.load_from_magic_login_token(user.magic_login_token) do |loaded_user, failure|
                 expect(loaded_user).to eq user
                 expect(failure).to eq :token_expired

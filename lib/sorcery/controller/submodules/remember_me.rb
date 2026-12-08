@@ -55,11 +55,11 @@ module Sorcery
           protected
 
           # Checks the cookie for a remember me token, tried to find a user with that token
-          # and logs the user in if found.
+          # and logs the user in if found and the token has not expired.
           # Runs as a login source. See 'current_user' method for how it is used.
           def login_from_cookie
             user = cookies.signed[:remember_me_token] && user_class.sorcery_adapter.find_by_remember_me_token(cookies.signed[:remember_me_token]) if defined? cookies
-            if user&.has_remember_me_token?
+            if user&.valid_remember_me_token?
               set_remember_me_cookie!(user)
               session[:user_id] = user.id.to_s
               after_remember_me!(user)

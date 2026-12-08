@@ -46,7 +46,8 @@ module Sorcery
 
             update_options = { config.remember_me_token_expires_at_attribute_name => Time.current + config.remember_me_for }
 
-            unless config.remember_me_token_persist_globally && has_remember_me_token?
+            # An expired token must never be reused, otherwise extending the expiration would revive old cookies.
+            unless config.remember_me_token_persist_globally && valid_remember_me_token?
               update_options[config.remember_me_token_attribute_name] = TemporaryToken.generate_random_token
             end
 
@@ -55,6 +56,15 @@ module Sorcery
 
           def has_remember_me_token?
             send(sorcery_config.remember_me_token_attribute_name).present?
+          end
+
+          # Whether the user has a token that can still be used to log in.
+          # As with other Sorcery tokens, a token without an expiration date doesn't expire.
+          def valid_remember_me_token?
+            return false unless has_remember_me_token?
+
+            expires_at = send(sorcery_config.remember_me_token_expires_at_attribute_name)
+            expires_at.nil? || Time.current < expires_at
           end
 
           # You shouldn't really use this one yourself - it's called by the controller's 'forget_me!' method.

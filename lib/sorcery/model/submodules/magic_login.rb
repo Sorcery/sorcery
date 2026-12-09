@@ -87,10 +87,10 @@ module Sorcery
             config = sorcery_config
             attributes = {
               config.magic_login_token_attribute_name => TemporaryToken.generate_random_token,
-              config.magic_login_email_sent_at_attribute_name => Time.now.in_time_zone
+              config.magic_login_email_sent_at_attribute_name => Time.current
             }
             if config.magic_login_expiration_period
-              attributes[config.magic_login_token_expires_at_attribute_name] = Time.now.in_time_zone + config.magic_login_expiration_period
+              attributes[config.magic_login_token_expires_at_attribute_name] = Time.current + config.magic_login_expiration_period
             end
 
             sorcery_adapter.update_attributes(attributes)

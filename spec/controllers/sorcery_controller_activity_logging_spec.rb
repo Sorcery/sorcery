@@ -27,7 +27,7 @@ describe SorceryController, type: :controller do
     end
 
     it 'logs login time on login' do
-      now = Time.now.in_time_zone
+      now = Time.current
       Timecop.freeze(now) do
         sorcery_controller_property_set(:register_login_time, true)
         login_user(user)
@@ -38,7 +38,7 @@ describe SorceryController, type: :controller do
 
     it 'logs logout time on logout' do
       login_user(user)
-      now = Time.now.in_time_zone
+      now = Time.current
       Timecop.freeze(now) do
         logout_user
 
@@ -50,7 +50,7 @@ describe SorceryController, type: :controller do
       sorcery_controller_property_set(:register_last_activity_time, true)
 
       login_user(user)
-      now = Time.now.in_time_zone
+      now = Time.current
       Timecop.freeze(now) do
         get :some_action
 

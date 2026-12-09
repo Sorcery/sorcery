@@ -200,7 +200,7 @@ describe SorceryController, type: :controller do
       end
 
       it 'registers login time' do
-        now = Time.now.in_time_zone
+        now = Time.current
         Timecop.freeze(now) do
           expect(User).to receive(:load_from_provider).and_return(user)
           expect(user).to receive(:set_last_login_at).with(be_within(0.1).of(now))
@@ -210,7 +210,7 @@ describe SorceryController, type: :controller do
 
       it 'does not register login time if configured so' do
         sorcery_controller_property_set(:register_login_time, false)
-        now = Time.now.in_time_zone
+        now = Time.current
         Timecop.freeze(now) do
           expect(User).to receive(:load_from_provider).and_return(user)
           expect(user).not_to receive(:set_last_login_at)
@@ -247,7 +247,7 @@ describe SorceryController, type: :controller do
 
       it 'resets session after session timeout' do
         get :test_login_from
-        Timecop.travel(Time.now.in_time_zone + 0.6) do
+        Timecop.travel(Time.current + 0.6) do
           get :test_should_be_logged_in
 
           expect(session[:user_id]).to be_nil

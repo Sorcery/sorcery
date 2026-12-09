@@ -44,7 +44,7 @@ module Sorcery
           def remember_me!
             config = sorcery_config
 
-            update_options = { config.remember_me_token_expires_at_attribute_name => Time.now.in_time_zone + config.remember_me_for }
+            update_options = { config.remember_me_token_expires_at_attribute_name => Time.current + config.remember_me_for }
 
             unless config.remember_me_token_persist_globally && has_remember_me_token?
               update_options[config.remember_me_token_attribute_name] = TemporaryToken.generate_random_token

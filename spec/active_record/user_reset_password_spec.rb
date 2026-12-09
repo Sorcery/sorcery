@@ -122,7 +122,7 @@ describe User, :active_record do
       it 'does NOT return user when token is found and expired' do
         sorcery_model_property_set(:reset_password_expiration_period, 0.1)
         user.generate_reset_password_token!
-        Timecop.travel(Time.now.in_time_zone + 0.5) do
+        Timecop.travel(Time.current + 0.5) do
           expect(User.load_from_reset_password_token(user.reset_password_token)).to be_nil
         end
       end
@@ -175,7 +175,7 @@ describe User, :active_record do
           it 'yields user and failure reason when token is found and expired' do
             sorcery_model_property_set(:reset_password_expiration_period, 0.1)
             user.generate_reset_password_token!
-            Timecop.travel(Time.now.in_time_zone + 0.5) do
+            Timecop.travel(Time.current + 0.5) do
               User.load_from_reset_password_token(user.reset_password_token) do |user2, failure|
                 expect(user2).to eq user
                 expect(failure).to eq :token_expired
@@ -275,7 +275,7 @@ describe User, :active_record do
 
           expect(ActionMailer::Base.deliveries.size).to eq old_size + 1
 
-          Timecop.travel(Time.now.in_time_zone + 0.5) do
+          Timecop.travel(Time.current + 0.5) do
             user.deliver_reset_password_instructions!
           end
 
@@ -320,7 +320,7 @@ describe User, :active_record do
 
           expect(ActionMailer::Base.deliveries.size).to eq old_size
 
-          Timecop.travel(Time.now.in_time_zone + 0.5) do
+          Timecop.travel(Time.current + 0.5) do
             user.deliver_reset_password_instructions!
           end
 
@@ -414,7 +414,7 @@ describe User, :active_record do
 
           expect(user.reset_password_token).not_to be_nil
           expect(user.reset_password_token_expires_at).not_to be_nil
-          expect(user.reset_password_token_expires_at).to be > Time.now.in_time_zone
+          expect(user.reset_password_token_expires_at).to be > Time.current
         end
 
         it 'does not set expiration timestamp when expiration period is nil' do

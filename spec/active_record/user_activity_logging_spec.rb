@@ -45,7 +45,7 @@ describe User, :active_record do
 
       it 'updates last_login_at via set_last_login_at' do
         user = create_new_user
-        now = Time.now.in_time_zone
+        now = Time.current
         expect(user.sorcery_adapter).to receive(:update_attribute).with(:last_login_at, now)
 
         user.set_last_login_at(now)
@@ -53,7 +53,7 @@ describe User, :active_record do
 
       it 'updates last_logout_at via set_last_logout_at' do
         user = create_new_user
-        now = Time.now.in_time_zone
+        now = Time.current
         expect(user.sorcery_adapter).to receive(:update_attribute).with(:last_logout_at, now)
 
         user.set_last_logout_at(now)
@@ -61,7 +61,7 @@ describe User, :active_record do
 
       it 'updates last_activity_at via set_last_activity_at' do
         user = create_new_user
-        now = Time.now.in_time_zone
+        now = Time.current
         expect(user.sorcery_adapter).to receive(:update_attribute).with(:last_activity_at, now)
 
         user.set_last_activity_at(now)
@@ -78,11 +78,11 @@ describe User, :active_record do
         user = create_new_user
         expect(user.logged_in?).to be(false)
 
-        now = Time.now.in_time_zone
+        now = Time.current
         user.set_last_login_at(now)
         expect(user.logged_in?).to be(true)
 
-        now = Time.now.in_time_zone
+        now = Time.current
         user.set_last_logout_at(now)
         expect(user.logged_in?).to be(false)
       end
@@ -91,11 +91,11 @@ describe User, :active_record do
         user = create_new_user
         expect(user.logged_out?).to be(true)
 
-        now = Time.now.in_time_zone
+        now = Time.current
         user.set_last_login_at(now)
         expect(user.logged_out?).to be(false)
 
-        now = Time.now.in_time_zone
+        now = Time.current
         user.set_last_logout_at(now)
         expect(user.logged_out?).to be(true)
       end
@@ -104,7 +104,7 @@ describe User, :active_record do
         user = create_new_user
         expect(user.online?).to be(false)
 
-        now = Time.now.in_time_zone
+        now = Time.current
         user.set_last_login_at(now)
         user.set_last_activity_at(now)
         expect(user.online?).to be(true)
@@ -112,7 +112,7 @@ describe User, :active_record do
         user.set_last_activity_at(now - 1.day)
         expect(user.online?).to be(false)
 
-        now = Time.now.in_time_zone
+        now = Time.current
         user.set_last_logout_at(now)
         expect(user.online?).to be(false)
       end
@@ -124,7 +124,7 @@ describe User, :active_record do
 
       it 'returns false for online when user is logged out even with recent activity' do
         user = create_new_user
-        now = Time.now.in_time_zone
+        now = Time.current
         user.set_last_login_at(now)
         user.set_last_activity_at(now)
         user.set_last_logout_at(now + 1.second)

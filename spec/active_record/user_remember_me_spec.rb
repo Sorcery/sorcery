@@ -51,7 +51,7 @@ describe User, :active_record do
       it "sets an expiration based on 'remember_me_for' attribute" do
         sorcery_model_property_set(:remember_me_for, 2 * 60 * 60 * 24)
 
-        ts = Time.now.in_time_zone
+        ts = Time.current
         Timecop.freeze(ts) do
           user.remember_me!
         end

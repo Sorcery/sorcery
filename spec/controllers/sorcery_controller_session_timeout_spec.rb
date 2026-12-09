@@ -22,7 +22,7 @@ describe SorceryController, type: :controller do
 
     it 'resets session after session timeout' do
       login_user user
-      Timecop.travel(Time.now.in_time_zone + 0.6) do
+      Timecop.travel(Time.current + 0.6) do
         get :test_should_be_logged_in
 
         expect(session[:user_id]).to be_nil
@@ -45,7 +45,7 @@ describe SorceryController, type: :controller do
       it 'does not reset the session if it was not created before invalidate_sessions_before' do
         sorcery_controller_property_set(:session_timeout_invalidate_active_sessions_enabled, true)
         login_user user
-        allow(user).to receive(:invalidate_sessions_before) { Time.now.in_time_zone - 10.minutes }
+        allow(user).to receive(:invalidate_sessions_before) { Time.current - 10.minutes }
 
         get :test_should_be_logged_in
 
@@ -56,7 +56,7 @@ describe SorceryController, type: :controller do
       it 'resets the session if the session was created before invalidate_sessions_before' do
         sorcery_controller_property_set(:session_timeout_invalidate_active_sessions_enabled, true)
         login_user user
-        allow(user).to receive(:invalidate_sessions_before) { Time.now.in_time_zone }
+        allow(user).to receive(:invalidate_sessions_before) { Time.current }
         get :test_should_be_logged_in
 
         expect(session[:user_id]).to be_nil
@@ -129,13 +129,13 @@ describe SorceryController, type: :controller do
         sorcery_controller_property_set(:session_timeout_from_last_action, true)
 
         get :test_login, params: { email: 'bla@example.com', password: 'secret' }
-        Timecop.travel(Time.now.in_time_zone + 0.3) do
+        Timecop.travel(Time.current + 0.3) do
           get :test_should_be_logged_in
 
           expect(session[:user_id]).not_to be_nil
         end
 
-        Timecop.travel(Time.now.in_time_zone + 0.3) do
+        Timecop.travel(Time.current + 0.3) do
           get :test_should_be_logged_in
 
           expect(session[:user_id]).not_to be_nil
@@ -146,7 +146,7 @@ describe SorceryController, type: :controller do
       it "with 'session_timeout_from_last_action' logs out if there was no activity" do
         sorcery_controller_property_set(:session_timeout_from_last_action, true)
         get :test_login, params: { email: 'bla@example.com', password: 'secret' }
-        Timecop.travel(Time.now.in_time_zone + 0.6) do
+        Timecop.travel(Time.current + 0.6) do
           get :test_should_be_logged_in
 
           expect(session[:user_id]).to be_nil

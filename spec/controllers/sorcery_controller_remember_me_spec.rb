@@ -77,6 +77,36 @@ describe SorceryController, type: :controller do
       expect(assigns[:current_user]).to eq user
     end
 
+    # Rails embeds the expiration in signed cookies and rejects them by itself once that time has passed.
+    # Only the stored expiration is changed here, so that Sorcery's own check is what's being tested.
+    context 'when the stored remember me token has expired but the cookie is still valid' do
+      before do
+        session[:user_id] = user.id.to_s
+        controller.remember_me!
+        controller.remove_instance_variable(:@current_user)
+        session[:user_id] = nil
+        user.update_column(:remember_me_token_expires_at, 1.second.ago)
+      end
+
+      after { sorcery_model_property_set(:remember_me_token_persist_globally, false) }
+
+      it 'does not log user in from cookie' do
+        get :test_login_from_cookie
+
+        expect(assigns[:current_user]).to be_blank
+        expect(session[:user_id]).to be_nil
+      end
+
+      it 'does not revive the cookie when the user is remembered again with a global token' do
+        sorcery_model_property_set(:remember_me_token_persist_globally, true)
+        user.reload.remember_me!
+        get :test_login_from_cookie
+
+        expect(assigns[:current_user]).to be_blank
+        expect(session[:user_id]).to be_nil
+      end
+    end
+
     it 'doest not remember_me! when not asked to, even if third parameter is used' do
       post :test_login_with_remember_in_login, params: { email: 'bla@example.com', password: 'secret', remember: '0' }
 

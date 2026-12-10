@@ -59,6 +59,27 @@ describe User, :active_record do
         expect(user.remember_me_token_expires_at.utc.to_s).to eq((ts + (2 * 60 * 60 * 24)).utc.to_s)
       end
 
+      describe '#valid_remember_me_token?' do
+        it 'is false without a token' do
+          expect(user.valid_remember_me_token?).to be false
+        end
+
+        it 'is true until the token expires' do
+          now = Time.current
+          user.remember_me_token = 'abc123'
+          user.remember_me_token_expires_at = now
+
+          Timecop.freeze(now - 1) { expect(user.valid_remember_me_token?).to be true }
+          Timecop.freeze(now) { expect(user.valid_remember_me_token?).to be false }
+        end
+
+        it 'is true when the token has no expiration' do
+          user.remember_me_token = 'abc123'
+
+          expect(user.valid_remember_me_token?).to be true
+        end
+      end
+
       context 'when not persisting globally' do
         before { sorcery_model_property_set(:remember_me_token_persist_globally, false) }
 
@@ -115,6 +136,20 @@ describe User, :active_record do
           user.remember_me!
 
           expect(user.remember_me_token).to eq('abc123')
+        end
+
+        it "keeps an unexpired token on 'remember_me!'" do
+          user.remember_me!
+
+          expect { user.remember_me! }.not_to(change(user, :remember_me_token))
+        end
+
+        it "generates a new token on 'remember_me!' when the existing token has expired" do
+          user.remember_me!
+          user.remember_me_token_expires_at = 1.second.ago
+
+          expect { user.remember_me! }.to change(user, :remember_me_token)
+          expect(user.valid_remember_me_token?).to be true
         end
 
         it "keeps the token and expiration on 'forget_me!'" do

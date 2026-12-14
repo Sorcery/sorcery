@@ -15,9 +15,6 @@ vendor
 # jeweler generated
 pkg
 
-# byebug generated
-.byebug_history
-
 # for RVM
 .rvmrc
 

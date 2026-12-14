@@ -2,7 +2,6 @@
 
 source 'https://rubygems.org'
 
-gem 'pry'
 gem 'rails'
 gem 'rails-controller-testing'
 gem 'rubocop', '~> 1.81.1', require: false

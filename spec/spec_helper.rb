@@ -20,7 +20,6 @@ ENV['RAILS_ENV'] ||= 'test'
 require 'rails/all'
 require 'rspec/rails'
 require 'timecop'
-require 'byebug'
 
 def setup_orm; end
 
